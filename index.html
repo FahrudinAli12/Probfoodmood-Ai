@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>FoodMood AI Game</title>
+
+<style>
+:root{
+  --primary:#ff5252;
+  --secondary:#ff8a80;
+  --dark:#2b2b2b;
+}
+
+*{box-sizing:border-box}
+
+body{
+  margin:0;
+  font-family:'Segoe UI',sans-serif;
+  background:url("seamless-pattern-cute-cartoon-food-items-with-light-peach-background_14117-924571.avif");
+  background-size:cover;
+  background-attachment:fixed;
+}
+
+body::before{
+  content:"";
+  position:fixed;
+  inset:0;
+  background:rgba(255,255,255,.55);
+  backdrop-filter:blur(6px);
+  z-index:-1;
+}
+
+.screen{
+  display:flex;
+  justify-content:center;
+  margin-bottom:25px;
+}
+
+.card{
+  background:rgba(255,255,255,.92);
+  border-radius:28px;
+  padding:32px 28px;
+  width:90%;
+  max-width:720px;
+  box-shadow:0 20px 40px rgba(0,0,0,.2);
+}
+
+h1,h2{text-align:center;color:var(--dark)}
+p{text-align:center;color:#555}
+
+.option-row{
+  display:flex;
+  align-items:center;
+  gap:16px;
+  margin:14px 0;
+  cursor:pointer;
+}
+
+.option-icon img{ width:56px }
+
+.option-pill{
+  flex:1;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:16px 22px;
+  border-radius:999px;
+  border:2px solid #ddd;
+  background:#fff;
+  transition:.25s;
+}
+
+.option-check img{
+  width:26px;
+  opacity:0;
+}
+
+.option-row.active .option-pill{
+  border-color:var(--primary);
+  box-shadow:0 8px 22px rgba(255,82,82,.35);
+}
+
+.option-row.active .option-check img{ opacity:1 }
+
+button.main{
+  width:100%;
+  margin-top:25px;
+  padding:14px;
+  font-size:17px;
+  border-radius:30px;
+  border:none;
+  background:linear-gradient(135deg,var(--secondary),var(--primary));
+  color:white;
+  cursor:pointer;
+}
+/* ===== HASIL AI ===== */
+#hasil .card{
+  display:flex;
+  flex-direction:column;
+  gap:24px;
+}
+
+#hasilText h2{
+  margin:0;
+}
+
+#hasilText h1{
+  margin:8px 0 4px;
+  font-size:36px;
+}
+
+#hasilText p{
+  margin:0;
+  font-size:15px;
+}
+
+#hasilText ol{
+  padding-left:22px;
+  margin:10px auto 0;
+  max-width:280px;
+}
+
+#hasilText li{
+  margin:6px 0;
+}
+
+/* layout teks + chart */
+#hasil .card{
+  align-items:center;
+}
+
+#chart{
+  margin-top:10px;
+  max-width:100%;
+}
+
+/* ===== START SCREEN ===== */
+#start{
+  display:flex;
+}
+
+#start h1{
+  font-size:42px;
+}
+
+#start p{
+  font-size:16px;
+  margin:12px 0 26px;
+}
+
+
+</style>
+</head>
+
+<body>
+
+<!-- HEADER -->
+<div class="screen">
+  <div class="card">
+    <h1>🍔 FoodMood AI</h1>
+    <p>AI memilih makanan sesuai mood & kebiasaanmu</p>
+  </div>
+</div>
+<!-- START SCREEN -->
+<div id="start" class="screen">
+  <div class="card">
+    <h1>🍔 FoodMood AI</h1>
+    <p>
+      Ingin ngemil atau makan tapi bingung<br>
+      karena lagi nggak mood...?<br><br>
+      Coba klik <b>Lanjutkan</b> ✨
+    </p>
+    <button class="main" onclick="startGame()">➡️ Lanjutkan</button>
+  </div>
+</div>
+
+<!-- FORM -->
+<div id="form" style="display:none">
+
+  <!-- MOOD -->
+  <div class="screen">
+    <div class="card">
+      <h2>Mood kamu?</h2>
+
+      <div class="option-row" data-group="mood" onclick="selectOption(this,'mood','senang')">
+        <div class="option-icon"><img src="https://github.com/FahrudinAli12/Gambaronline/blob/main/unnamed-removebg-preview.png?raw=true"></div>
+        <div class="option-pill">
+          <span>Senang</span>
+          <span class="option-check"><img src="https://cdn-icons-png.flaticon.com/512/845/845646.png"></span>
+        </div>
+      </div>
+
+      <div class="option-row" data-group="mood" onclick="selectOption(this,'mood','capek')">
+        <div class="option-icon"><img src="https://i.pinimg.com/originals/fa/a0/0d/faa00d2288a32846bd25889410108063.png"></div>
+        <div class="option-pill">
+          <span>Capek</span>
+          <span class="option-check"><img src="https://cdn-icons-png.flaticon.com/512/845/845646.png"></span>
+        </div>
+      </div>
+
+      <div class="option-row" data-group="mood" onclick="selectOption(this,'mood','sedih')">
+        <div class="option-icon"><img src="https://stickerly.pstatic.net/sticker_pack/av92AOiHUVOzBhObB66Aw/KS87PY/22/393b3119-d2cd-43e5-8f35-c53692674917.png"></div>
+        <div class="option-pill">
+          <span>Sedih</span>
+          <span class="option-check"><img src="https://cdn-icons-png.flaticon.com/512/845/845646.png"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RASA -->
+  <div class="screen">
+    <div class="card">
+      <h2>Rasa favorit?</h2>
+
+      <div class="option-row" data-group="rasa" onclick="selectOption(this,'rasa','manis')">
+        <div class="option-icon"><img src="https://github.com/FahrudinAli12/Gambaronline/blob/main/pngtree-color-cartoon-sugar-clipart-png-image_6067468-removebg-preview.png?raw=true"></div>
+        <div class="option-pill">
+          <span>Manis</span>
+          <span class="option-check"><img src="https://cdn-icons-png.flaticon.com/512/845/845646.png"></span>
+        </div>
+      </div>
+
+      <div class="option-row" data-group="rasa" onclick="selectOption(this,'rasa','pedas')">
+        <div class="option-icon"><img src="https://github.com/FahrudinAli12/Gambaronline/blob/main/e81f01dda2a8c493041f88db25098c4d-removebg-preview.png?raw=true"></div>
+        <div class="option-pill">
+          <span>Pedas</span>
+          <span class="option-check"><img src="https://cdn-icons-png.flaticon.com/512/845/845646.png"></span>
+        </div>
+      </div>
+
+      <div class="option-row" data-group="rasa" onclick="selectOption(this,'rasa','asin')">
+        <div class="option-icon"><img src="https://github.com/FahrudinAli12/Gambaronline/blob/main/istockphoto-1255254449-612x612-removebg-preview.png?raw=true"></div>
+        <div class="option-pill">
+          <span>Asin</span>
+          <span class="option-check"><img src="https://cdn-icons-png.flaticon.com/512/845/845646.png"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- KEBIASAAN -->
+  <div class="screen">
+    <div class="card">
+      <h2>Porsi makan?</h2>
+
+      <div class="option-row" data-group="kebiasaan" onclick="selectOption(this,'kebiasaan','ringan')">
+        <div class="option-icon"><img src="https://github.com/FahrudinAli12/Gambaronline/blob/main/download__1_-removebg-preview.png?raw=true"></div>
+        <div class="option-pill">
+          <span>Ringan</span>
+          <span class="option-check"><img src="https://cdn-icons-png.flaticon.com/512/845/845646.png"></span>
+        </div>
+      </div>
+
+      <div class="option-row" data-group="kebiasaan" onclick="selectOption(this,'kebiasaan','berat')">
+        <div class="option-icon"><img src="https://github.com/FahrudinAli12/Gambaronline/blob/main/pngtree-a-cute-elephant-cartoon-smiling-png-image_13004224-removebg-preview.png?raw=true"></div>
+        <div class="option-pill">
+          <span>Berat</span>
+          <span class="option-check"><img src="https://cdn-icons-png.flaticon.com/512/845/845646.png"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- WAKTU -->
+  <div class="screen">
+    <div class="card">
+      <h2>Waktu makan?</h2>
+
+      <div class="option-row" data-group="waktu" onclick="selectOption(this,'waktu','pagi')">
+        <div class="option-icon"><img src="https://github.com/FahrudinAli12/Gambaronline/blob/main/pagi.jpg?raw=true"></div>
+        <div class="option-pill">
+          <span>Pagi</span>
+          <span class="option-check"><img src="https://cdn-icons-png.flaticon.com/512/845/845646.png"></span>
+        </div>
+      </div>
+
+      <div class="option-row" data-group="waktu" onclick="selectOption(this,'waktu','siang')">
+        <div class="option-icon"><img src="https://github.com/FahrudinAli12/Gambaronline/blob/main/siang.jpg?raw=true"></div>
+        <div class="option-pill">
+          <span>Siang</span>
+          <span class="option-check"><img src="https://cdn-icons-png.flaticon.com/512/845/845646.png"></span>
+        </div>
+      </div>
+
+      <div class="option-row" data-group="waktu" onclick="selectOption(this,'waktu','malam')">
+        <div class="option-icon"><img src="https://github.com/FahrudinAli12/Gambaronline/blob/main/malam.jpg?raw=true"></div>
+        <div class="option-pill">
+          <span>Malam</span>
+          <span class="option-check"><img src="https://cdn-icons-png.flaticon.com/512/845/845646.png"></span>
+        </div>
+      </div>
+
+      <button class="main" onclick="startThinking()">🤖 Proses AI</button>
+    </div>
+  </div>
+
+</div>
+
+<!-- THINKING -->
+<div id="thinking" class="screen" style="display:none">
+  <div>
+    <div style="font-size:64px;text-align:center;">🧠</div>
+    <h2>AI sedang berpikir...</h2>
+  </div>
+</div>
+
+<!-- HASIL -->
+<div id="hasil" class="screen" style="display:none">
+  <div class="card">
+    <div id="hasilText"></div>
+    <canvas id="chart" width="420" height="260"></canvas>
+    <button class="main" onclick="location.reload()">🔄 Main Lagi</button>
+  </div>
+</div>
+<script>
+let user={mood:"",rasa:"",kebiasaan:"",waktu:""};
+
+function selectOption(el,key,value){
+  document.querySelectorAll(`.option-row[data-group="${key}"]`)
+    .forEach(x=>x.classList.remove("active"));
+  el.classList.add("active");
+  user[key]=value;
+}
+
+const dataset=[
+{mood:'sedih',rasa:'manis',kebiasaan:'ringan',waktu:'malam',makanan:'Martabak'},
+{mood:'senang',rasa:'pedas',kebiasaan:'berat',waktu:'pagi',makanan:'Nasi Pecel'},
+{mood:'capek',rasa:'asin',kebiasaan:'ringan',waktu:'siang',makanan:'Cilok'},
+{mood:'sedih',rasa:'asin',kebiasaan:'ringan',waktu:'siang',makanan:'Siomay'},
+{mood:'senang',rasa:'manis',kebiasaan:'ringan',waktu:'pagi',makanan:'Roti & Susu'},
+{mood:'capek',rasa:'asin',kebiasaan:'berat',waktu:'siang',makanan:'Nasi Kuning'},
+{mood:'senang',rasa:'asin',kebiasaan:'ringan',waktu:'siang',makanan:'Bakso'},
+{mood:'capek',rasa:'asin',kebiasaan:'berat',waktu:'siang',makanan:'Nasi Padang'},
+{mood:'senang',rasa:'pedas',kebiasaan:'berat',waktu:'malam',makanan:'Nasi Goreng'}
+];
+
+function startThinking(){
+  if(Object.values(user).includes("")){
+    alert("Lengkapi semua pilihan dulu!");
+    return;
+  }
+  document.getElementById("form").style.display="none";
+  document.getElementById("thinking").style.display="flex";
+  setTimeout(processAI,2000);
+}
+
+function processAI(){
+  document.getElementById("thinking").style.display="none";
+  document.getElementById("hasil").style.display="flex";
+
+  let makananList = [...new Set(dataset.map(d=>d.makanan))];
+  let totalData = dataset.length;
+
+  let prob = {};
+
+  makananList.forEach(makanan=>{
+    let dataM = dataset.filter(d=>d.makanan===makanan);
+    let Pm = dataM.length / totalData; // prior
+
+    let P =
+      Pm *
+      probAttr(dataM,"mood",user.mood) *
+      probAttr(dataM,"rasa",user.rasa) *
+      probAttr(dataM,"kebiasaan",user.kebiasaan) *
+      probAttr(dataM,"waktu",user.waktu);
+
+    prob[makanan] = P;
+  });
+
+  let rank = Object.entries(prob)
+    .sort((a,b)=>b[1]-a[1])
+    .slice(0,3);
+
+  let utama = rank[0][0];
+
+  document.getElementById("hasilText").innerHTML = `
+    <h2>🍽️ Rekomendasi AI</h2>
+    <h1>${utama}</h1>
+    <p style="color:#777;margin-top:10px">
+      Berdasarkan mood <b>${user.mood}</b>,
+      rasa <b>${user.rasa}</b>,
+      kebiasaan <b>${user.kebiasaan}</b>,
+      waktu <b>${user.waktu}</b>
+    </p>
+
+    <h3 style="margin-top:30px">🔥 Top 3 Pilihan AI</h3>
+    <ol style="text-align:left;max-width:300px;margin:10px auto">
+      ${rank.map(r=>`<li>${r[0]}</li>`).join("")}
+    </ol>
+  `;
+
+  drawChart(rank);
+}
+
+function probAttr(data, key, value){
+  let count = data.filter(d=>d[key]===value).length;
+  return (count + 1) / (data.length + 3); // Laplace smoothing
+}
+
+
+function drawChart(rank){
+  const c=document.getElementById("chart");
+  const ctx=c.getContext("2d");
+  ctx.clearRect(0,0,c.width,c.height);
+
+  let max = Math.max(...rank.map(r=>r[1]));
+
+  rank.forEach((r,i)=>{
+    let h = (r[1]/max)*180;
+    let x = 80 + i*110;
+    let y = 210 - h;
+
+    ctx.fillStyle="#ff6f6f";
+    ctx.fillRect(x,y,60,h);
+
+    ctx.fillStyle="#333";
+    ctx.textAlign="center";
+    ctx.fillText(r[0], x+30, 235);
+  });
+}
+
+/* START SCREEN */
+function startGame(){
+  document.getElementById("start").style.display="none";
+  document.getElementById("form").style.display="block";
+}
+
+</script>
+
+</body>
+</html>
